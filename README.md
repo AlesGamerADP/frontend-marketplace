@@ -1,36 +1,153 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend Marketplace
 
-## Getting Started
+Aplicación web Next.js para gestionar productos y categorías con autenticación por roles.
 
-First, run the development server:
+## Requisitos
 
+- Node.js 18 o superior
+- npm o yarn
+
+## Instalación
+
+1. Instalar dependencias:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Configurar variables de entorno:
+Crea un archivo `.env.local` en la raíz del proyecto:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_API_URL=http://localhost:3001/api
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Para producción, usa la URL de tu backend desplegado:
+```
+NEXT_PUBLIC_API_URL=https://tu-backend.onrender.com/api
+```
 
-## Learn More
+## Ejecución
 
-To learn more about Next.js, take a look at the following resources:
+### Desarrollo
+```bash
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+La aplicación estará disponible en `http://localhost:3000`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Producción
+```bash
+npm run build
+npm start
+```
 
-## Deploy on Vercel
+## Estructura del Proyecto
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+frontend-marketplace/
+├── src/
+│   ├── app/
+│   │   ├── admin/
+│   │   │   └── page.tsx
+│   │   ├── login/
+│   │   │   └── page.tsx
+│   │   ├── products/
+│   │   │   └── [id]/
+│   │   │       └── page.tsx
+│   │   ├── register/
+│   │   │   └── page.tsx
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   └── globals.css
+│   ├── components/
+│   │   ├── Footer.tsx
+│   │   ├── Navbar.tsx
+│   │   └── ProtectedRoute.tsx
+│   ├── contexts/
+│   │   └── AuthContext.tsx
+│   ├── middleware.ts
+│   ├── types/
+│   │   ├── auth.ts
+│   │   └── product.ts
+│   └── app/
+├── .env.local
+├── .gitignore
+├── next.config.ts
+├── package.json
+└── README.md
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Páginas
+
+### Públicas
+- `/` - Lista de productos con filtro por categorías
+- `/products/[id]` - Detalle de producto
+- `/login` - Inicio de sesión
+- `/register` - Registro de usuario
+
+### Protegidas
+- `/admin` - Panel de administración (requiere rol ADMIN)
+  - Gestión de productos
+  - Gestión de categorías
+
+## Autenticación
+
+La aplicación usa JWT para autenticación. El token se guarda en localStorage y cookies.
+
+### Roles
+- CUSTOMER: Puede ver productos y detalles
+- ADMIN: Puede acceder al panel de administración
+
+## Funcionalidades
+
+### Usuario no autenticado
+- Ver lista de productos
+- Ver detalles de productos
+- Filtrar productos por categoría
+- Registrarse
+- Iniciar sesión
+
+### Usuario CUSTOMER
+- Todas las funcionalidades de usuario no autenticado
+- Ver su perfil en el navbar
+
+### Usuario ADMIN
+- Todas las funcionalidades de CUSTOMER
+- Acceso a `/admin` para:
+  - Crear, editar y eliminar productos
+  - Crear, editar y eliminar categorías
+
+## Scripts Disponibles
+
+- `npm run dev` - Iniciar servidor de desarrollo
+- `npm run build` - Construir aplicación para producción
+- `npm start` - Iniciar servidor de producción
+- `npm run lint` - Ejecutar linter
+
+## Tecnologías
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+
+## Despliegue
+
+Ver archivo `DEPLOYMENT.md` para instrucciones de despliegue en Vercel.
+
+## Configuración
+
+### Variables de Entorno
+
+- `NEXT_PUBLIC_API_URL`: URL del backend API (requerido)
+
+### Middleware
+
+El middleware de Next.js protege automáticamente las rutas `/admin` redirigiendo a `/login` si el usuario no está autenticado.
+
+## Notas
+
+- El frontend se conecta al backend mediante la variable `NEXT_PUBLIC_API_URL`
+- Las imágenes de productos se muestran si tienen `imageUrl` configurado
+- El filtro por categorías funciona en tiempo real
+- Los cambios en categorías se reflejan automáticamente en el selector de productos
